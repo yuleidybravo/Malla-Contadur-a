@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Malla Curricular – Contaduría</title>
+<style>
+body{
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background:#f4f6fb;
+  margin:20px;
+}
+h1{text-align:center;color:#2c3e50;}
+.grid{
+  display:grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap:12px;
+}
+.column{
+  background:#ffffff;
+  border-radius:12px;
+  padding:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.05);
+}
+.column h2{
+  text-align:center;
+  font-size:16px;
+  color:#34495e;
+}
+.course{
+  background:#eaf0ff;
+  border-radius:8px;
+  padding:8px;
+  margin-bottom:8px;
+  cursor:pointer;
+  position:relative;
+  transition:0.2s;
+}
+.course.approved{background:#c8f7dc;color:#1e8449;text-decoration:line-through;}
+.course.locked{background:#e0e0e0;color:#777;cursor:not-allowed;}
+.course.locked:hover::after{
+  content: attr(data-tooltip);
+  position:absolute;
+  left:0;top:100%;
+  background:#333;color:#fff;
+  padding:6px 8px;
+  border-radius:6px;
+  font-size:12px;
+  white-space:nowrap;
+  margin-top:4px;
+  z-index:10;
+}
+.footer{margin-top:20px;text-align:center;font-size:13px;color:#555;}
+</style>
+</head>
+<body>
+<h1>Malla Curricular Interactiva – Contaduría</h1>
+<div class="grid" id="grid"></div>
+<div class="footer" id="credits"></div>
+<div class="footer">></div>
+<div class="footer">Haz clic en una materia para marcarla como aprobada. El progreso se guarda automáticamente.</div>
+<script>
+const courses = {
+  // Cada materia incluye créditos para el cálculo automático
+
+  1:[
+    {id:'1502010',name:'Cultura Contable',credits:3,req:[]},
+    {id:'1502014',name:'Semillero de Investigación I',credits:1,req:[]},
+    {id:'1502015',name:'Fundamentos Interdisciplinarios de la Contabilidad',req:[]},
+    {id:'1502016',name:'Interdisciplinariedad del Ente Económico',req:[]},
+    {id:'1502150',name:'Inglés I',req:[]},
+    {id:'1504101',name:'Matemáticas I',req:[]}
+  ],
+  2:[
+    {id:'1502021',name:'Estructura Contable',req:['1502015']},
+    {id:'1502024',name:'Metodología de la Investigación Contable',req:[]},
+    {id:'1502026',name:'Semillero de Investigación II',req:['1502014','1502024']},
+    {id:'1502151',name:'Inglés II',req:['1502150']},
+    {id:'1504102',name:'Matemáticas II',req:['1504101']},
+    {id:'1506016',name:'Taller de Lectura y Escritura',req:[]}
+  ],
+  3:[
+    {id:'1502031',name:'Procesos Contables I',req:['1502021']},
+    {id:'1502033',name:'Procesos Contables II',req:['1502021']},
+    {id:'1502152',name:'Inglés III',req:['1502151']},
+    {id:'1502873',name:'Herramientas Informáticas',req:[]},
+    {id:'1504103',name:'Matemáticas III',req:['1504102']},
+    {id:'1506036',name:'Taller de Retórica y Argumentación',req:['1506016']},
+    {id:'1506100',name:'Formación Ciudadana y Constitucional',req:[]}
+  ],
+  4:[
+    {id:'1502035',name:'Procesos Contables III',req:['1502033']},
+    {id:'1502038',name:'Núcleos Problémicos I',req:['1502873','1502031','1502033']},
+    {id:'1502153',name:'Inglés IV',req:['1502152']},
+    {id:'1503608',name:'Microeconomía',req:['1504103']},
+    {id:'1504064',name:'Métodos Estadísticos',req:['1504102']}
+  ],
+  5:[
+    {id:'1502043',name:'Estados Contables',req:['1502031','1502035']},
+    {id:'1502050',name:'Costos I',req:['1502031']},
+    {id:'1502055',name:'Modelación Contable',req:['1502024']},
+    {id:'1502154',name:'Inglés V',req:['1502153']},
+    {id:'1503609',name:'Macroeconomía',req:['1503608']}
+  ],
+  6:[
+    {id:'1502045',name:'Contabilidad y Fenómenos Societarios',req:['1502043']},
+    {id:'1502061',name:'Costos II',req:['1502050']},
+    {id:'1502073',name:'Teoría Contable',req:['1502055','1502010']},
+    {id:'1502075',name:'Gestión y Contabilidad Pública',req:['1503609','1502043']},
+    {id:'1502155',name:'Inglés VI',req:['1502154']},
+    {id:'1503070',name:'Política Monetaria y Fiscal',req:['1503609']}
+  ],
+  7:[
+    {id:'1502048',name:'Núcleos Problémicos II',req:['1502061','1502045']},
+    {id:'1502089',name:'Control',req:['1502045']},
+    {id:'1502171',name:'Prospectiva y Presupuesto',req:['1502061']},
+    {id:'1502178',name:'Toma de Decisiones I',req:['1502061','1504064']},
+    {id:'1503074',name:'Economía Colombiana',req:['1503070']}
+  ],
+  8:[
+    {id:'1502056',name:'Contabilidad y Administración',req:['1502016','1502178']},
+    {id:'1502079',name:'Toma de Decisiones II',req:['1502171']},
+    {id:'1502088',name:'Obligaciones y Procedimientos Tributarios I',req:['1503074','1502045']},
+    {id:'1502091',name:'Procesos de Control',req:['1502089']},
+    {id:'1502180',name:'Análisis Contable',req:['1502043','1502171']}
+  ],
+  9:[
+    {id:'1502020',name:'Trabajo de Grado I',req:['1502024']},
+    {id:'1502049',name:'Núcleos Problémicos III',req:['1502079']},
+    {id:'1502190',name:'Obligaciones y Procedimientos Tributarios II',req:['1502088']},
+    {id:'1502192',name:'Gerencia Financiera',req:['1502180','1502079']},
+    {id:'1502193',name:'Informes de Control',req:['1502091']}
+  ],
+  10:[
+    {id:'1502030',name:'Trabajo de Grado II',req:['1502020']},
+    {id:'1502195',name:'Consultorio Contable',req:[]}
+  ]
+};
+
+let approved = JSON.parse(localStorage.getItem('approvedCourses')||'[]');
+
+function render(){
+  let totalCredits = 0;
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  Object.keys(courses).forEach(level=>{
+    const col=document.createElement('div');
+    col.className='column';
+    col.innerHTML=`<h2>Nivel ${level}</h2>`;
+    courses[level].forEach(c=>{
+      const div=document.createElement('div');
+      const missing=c.req.filter(r=>!approved.includes(r));
+      div.className='course';
+      if(missing.length){
+        div.classList.add('locked');
+        div.dataset.tooltip='Falta aprobar: '+missing.join(', ');
+      }
+      if(approved.includes(c.id)){
+        div.classList.add('approved');
+        totalCredits += c.credits || 0;
+      }
+      div.textContent=c.name;
+      div.onclick=()=>{
+        if(div.classList.contains('locked'))return;
+        approved=approved.includes(c.id)?approved.filter(x=>x!==c.id):[...approved,c.id];
+        localStorage.setItem('approvedCourses',JSON.stringify(approved));
+        render();
+      };
+      col.appendChild(div);
+    });
+    grid.appendChild(col);
+  });
+  document.getElementById('credits').textContent = 'Créditos aprobados: ' + totalCredits;
+  });
+}
+render();
+</script>
+</body>
+</html>
